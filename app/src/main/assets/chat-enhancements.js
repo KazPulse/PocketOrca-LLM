@@ -39,6 +39,7 @@
       }
       var id = call("chatSaveIn", activeCid, role, content);
       stampLastBubble(id, content);
+      updateHeaderTitle();
       return id;
     }
     if (name === "chatHistory") return call("chatHistoryFor", activeCid, args[0] || 200);
@@ -180,6 +181,20 @@
     for (var i = 0; i < profiles.length; i++) if (profiles[i].id === id) return profiles[i].name;
     return "Default";
   }
+  function updateHeaderTitle() {
+    var title = document.getElementById("poChatTitle");
+    if (!title) return;
+    var sessions = safeJson(call("chatConversations"), []);
+    var session = null;
+    for (var i = 0; i < sessions.length; i++) {
+      if (sessions[i].id === activeCid) { session = sessions[i]; break; }
+    }
+    var profileLabel = activeProfile && activeProfile.name ? activeProfile.name : "Chat";
+    var chatLabel = session && session.title ? session.title : "Chat";
+    title.textContent = profileLabel + " · " + chatLabel;
+    title.title = profileLabel + " / " + chatLabel;
+  }
+
   function loadConversation(cid) {
     setActive(cid);
     activeProfile = safeJson(call("chatConversationProfile", activeCid), null);
@@ -199,8 +214,7 @@
     if (activeProfile && typeof window.sysPrompt !== "undefined") {
       window.sysPrompt = activeProfile.system_prompt || "";
     }
-    var title = document.getElementById("poChatTitle");
-    if (title) title.textContent = (activeProfile && activeProfile.name ? activeProfile.name : "Chat") + " · " + activeCid.replace(/^chat_/, "").slice(0, 8);
+    updateHeaderTitle();
     var scroll = document.getElementById("chatScroll");
     if (scroll) scroll.innerHTML = "";
     if (Array.isArray(window.chatMsgs)) window.chatMsgs.length = 0;
