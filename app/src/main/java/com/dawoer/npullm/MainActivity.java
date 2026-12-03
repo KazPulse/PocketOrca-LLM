@@ -2841,41 +2841,151 @@ public class MainActivity extends Activity {
 
         // ===== vc147: 聊天记忆（chat.db 持久化 + 记忆召回）=====
 
-        /** 落一条聊天消息（role=user/assistant）。返回 id；-1=空/重复/失败。 */
+        /** Backward-compatible main-chat persistence API. */
         @JavascriptInterface
         public long chatSave(final String role, final String content) {
+            return chatSaveIn(ChatStore.MAIN_CID, role, content);
+        }
+
+        @JavascriptInterface
+        public long chatSaveIn(final String conversationId, final String role, final String content) {
             MainActivity a = act.get();
             if (a == null) return -1L;
             try {
                 return ChatStore.get(a.getApplicationContext())
-                        .append(ChatStore.MAIN_CID, role, content, System.currentTimeMillis());
+                        .append(conversationId, role, content, System.currentTimeMillis());
             } catch (Throwable t) {
                 return -1L;
             }
         }
 
-        /** 页面回填历史：[{role,content,ts}] */
         @JavascriptInterface
         public String chatHistory(final int limit) {
+            return chatHistoryFor(ChatStore.MAIN_CID, limit);
+        }
+
+        @JavascriptInterface
+        public String chatHistoryFor(final String conversationId, final int limit) {
             MainActivity a = act.get();
             if (a == null) return "[]";
             try {
-                return ChatStore.get(a.getApplicationContext())
-                        .historyJson(ChatStore.MAIN_CID, limit);
+                return ChatStore.get(a.getApplicationContext()).historyJson(conversationId, limit);
             } catch (Throwable t) {
                 return "[]";
             }
         }
 
         @JavascriptInterface
+        public String chatConversations() {
+            MainActivity a = act.get();
+            if (a == null) return "[]";
+            try { return ChatStore.get(a.getApplicationContext()).conversationsJson(); }
+            catch (Throwable t) { return "[]"; }
+        }
+
+        @JavascriptInterface
+        public String chatProfiles() {
+            MainActivity a = act.get();
+            if (a == null) return "[]";
+            try { return ChatStore.get(a.getApplicationContext()).profilesJson(); }
+            catch (Throwable t) { return "[]"; }
+        }
+
+        @JavascriptInterface
+        public String chatConversationProfile(final String conversationId) {
+            MainActivity a = act.get();
+            if (a == null) return "{}";
+            try { return ChatStore.get(a.getApplicationContext()).conversationProfileJson(conversationId); }
+            catch (Throwable t) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public String chatCreateConversation(final String profileId, final String title) {
+            MainActivity a = act.get();
+            if (a == null) return "";
+            try { return ChatStore.get(a.getApplicationContext()).createConversation(profileId, title); }
+            catch (Throwable t) { return ""; }
+        }
+
+        @JavascriptInterface
+        public boolean chatRenameConversation(final String conversationId, final String title) {
+            MainActivity a = act.get();
+            if (a == null) return false;
+            try { return ChatStore.get(a.getApplicationContext()).renameConversation(conversationId, title); }
+            catch (Throwable t) { return false; }
+        }
+
+        @JavascriptInterface
+        public boolean chatSetConversationProfile(final String conversationId, final String profileId) {
+            MainActivity a = act.get();
+            if (a == null) return false;
+            try { return ChatStore.get(a.getApplicationContext()).setConversationProfile(conversationId, profileId); }
+            catch (Throwable t) { return false; }
+        }
+
+        @JavascriptInterface
+        public boolean chatDeleteConversation(final String conversationId) {
+            MainActivity a = act.get();
+            if (a == null) return false;
+            try { return ChatStore.get(a.getApplicationContext()).deleteConversation(conversationId); }
+            catch (Throwable t) { return false; }
+        }
+
+        @JavascriptInterface
+        public int chatClearFor(final String conversationId) {
+            MainActivity a = act.get();
+            if (a == null) return 0;
+            try { return ChatStore.get(a.getApplicationContext()).clearConversation(conversationId); }
+            catch (Throwable t) { return 0; }
+        }
+
+        @JavascriptInterface
+        public boolean chatUpdateMessage(final String conversationId, final long messageId, final String content) {
+            MainActivity a = act.get();
+            if (a == null) return false;
+            try { return ChatStore.get(a.getApplicationContext()).updateMessage(conversationId, messageId, content); }
+            catch (Throwable t) { return false; }
+        }
+
+        @JavascriptInterface
+        public int chatDeleteFromMessage(final String conversationId, final long messageId) {
+            MainActivity a = act.get();
+            if (a == null) return 0;
+            try { return ChatStore.get(a.getApplicationContext()).deleteFromMessage(conversationId, messageId); }
+            catch (Throwable t) { return 0; }
+        }
+
+        @JavascriptInterface
+        public String chatCreateProfile(final String name, final String systemPrompt, final String avatarUri) {
+            MainActivity a = act.get();
+            if (a == null) return "";
+            try { return ChatStore.get(a.getApplicationContext()).createProfile(name, systemPrompt, avatarUri); }
+            catch (Throwable t) { return ""; }
+        }
+
+        @JavascriptInterface
+        public boolean chatUpdateProfile(final String id, final String name,
+                final String systemPrompt, final String avatarUri) {
+            MainActivity a = act.get();
+            if (a == null) return false;
+            try { return ChatStore.get(a.getApplicationContext()).updateProfile(id, name, systemPrompt, avatarUri); }
+            catch (Throwable t) { return false; }
+        }
+
+        @JavascriptInterface
+        public boolean chatDeleteProfile(final String id) {
+            MainActivity a = act.get();
+            if (a == null) return false;
+            try { return ChatStore.get(a.getApplicationContext()).deleteProfile(id); }
+            catch (Throwable t) { return false; }
+        }
+
+        @JavascriptInterface
         public int chatClear() {
             MainActivity a = act.get();
             if (a == null) return 0;
-            try {
-                return ChatStore.get(a.getApplicationContext()).clearAll();
-            } catch (Throwable t) {
-                return 0;
-            }
+            try { return ChatStore.get(a.getApplicationContext()).clearAll(); }
+            catch (Throwable t) { return 0; }
         }
 
         /** 记忆面板状态：消息数 + 召回开关。 */
