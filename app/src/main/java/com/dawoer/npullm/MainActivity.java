@@ -188,10 +188,8 @@ public class MainActivity extends Activity {
         server.setUi(new UiForwarder(this));
         // Chat page SSE callbacks: push deltas into the WebView (spec §3.5)
         chat.setCallbacks(new ChatUiBridge(this));
-        // vc99 C1: stale chat media from previous sessions never carries over;
-        // a pending "new chat" request (button pressed before process death)
-        // is applied now that the WebView is fresh.
-        ChatMedia.wipeAll(getApplicationContext());
+        // Keep media references used by persisted conversations. Cleanup is
+        // explicit per attachment/conversation, never a global app-start wipe.
         boolean newChatPending = prefs.getBoolean("chatNewPending", false);
         if (newChatPending) {
             prefs.edit().remove("chatNewPending").apply();
@@ -1369,9 +1367,9 @@ public class MainActivity extends Activity {
         evalJs("window.onSlotHistLoaded && window.onSlotHistLoaded(" + jq(h) + ")");
     }
 
-    /** Shared by the menu and the bridge: reset chat history + staged media. */
+    /** Shared by the menu and the bridge: start a fresh UI conversation.
+     * Existing conversation media remains available to its persisted messages. */
     void chatNewChatInternal() {
-        ChatMedia.wipeAll(getApplicationContext());
         prefs.edit().putBoolean("chatNewPending", true).apply();
         evalJs("window.chatApplyNewPending && window.chatApplyNewPending()");
     }
