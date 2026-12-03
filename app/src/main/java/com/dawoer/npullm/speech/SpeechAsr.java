@@ -145,7 +145,8 @@ public final class SpeechAsr {
             OfflineSenseVoiceModelConfig sv = new OfflineSenseVoiceModelConfig(
                     new File(dir, onnx).getPath(),   // model
                     language,                         // language
-                    true);                            // useInverseTextNormalization
+                    true,                             // useInverseTextNormalization
+                    new com.k2fsa.sherpa.onnx.QnnConfig()); // qnnConfig (CPU path unused)
             // vc169: Kotlin data class 参数非空——不用的引擎子配置必须传无参空实例，传 null 直接被
             // Intrinsics.checkNotNullParameter 拒（真机报 "parameter transducer"）
             OfflineModelConfig mc = new OfflineModelConfig(
