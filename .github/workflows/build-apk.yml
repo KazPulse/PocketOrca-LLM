@@ -9,9 +9,11 @@ on:
 permissions:
   contents: read
 
+# Keep each commit's build independent so a newer push cannot cancel
+# the only run that is currently compiling a tested source revision.
 concurrency:
-  group: pocketorca-apk-${{ github.ref }}
-  cancel-in-progress: true
+  group: pocketorca-apk-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   build:
