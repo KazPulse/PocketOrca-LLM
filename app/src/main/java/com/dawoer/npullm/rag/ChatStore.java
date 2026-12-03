@@ -157,21 +157,20 @@ public final class ChatStore extends SQLiteOpenHelper {
             db.execSQL("UPDATE conversation SET updated_at=MAX(updated_at,?),"
                     + "last_message_at=MAX(last_message_at,?) WHERE id=?",
                     new Object[]{ts, ts, c});
-            if (MAIN_CID.equals(c)) {
-                Cursor first = db.rawQuery("SELECT title FROM conversation WHERE id=?",
-                        new String[]{c});
-                try {
-                    if (first.moveToFirst() && "Chat".equals(first.getString(0))
-                            && "user".equals(r)) {
-                        String title = content.trim().replace('\n', ' ');
-                        if (title.length() > 42) title = title.substring(0, 39) + "...";
-                        ContentValues titleCv = new ContentValues();
-                        titleCv.put("title", title);
-                        db.update("conversation", titleCv, "id=?", new String[]{c});
-                    }
-                } finally {
-                    first.close();
+            Cursor first = db.rawQuery("SELECT title FROM conversation WHERE id=?",
+                    new String[]{c});
+            try {
+                if (first.moveToFirst()
+                        && ("Chat".equals(first.getString(0)) || "New chat".equals(first.getString(0)))
+                        && "user".equals(r)) {
+                    String title = content.trim().replace('\n', ' ');
+                    if (title.length() > 42) title = title.substring(0, 39) + "...";
+                    ContentValues titleCv = new ContentValues();
+                    titleCv.put("title", title);
+                    db.update("conversation", titleCv, "id=?", new String[]{c});
                 }
+            } finally {
+                first.close();
             }
         }
         return id;
@@ -385,8 +384,20 @@ public final class ChatStore extends SQLiteOpenHelper {
     /** Delete this message and all later turns so edited/deleted prompts cannot leave stale replies. */
     public synchronized int deleteFromMessage(String cid, long id) {
         if (id <= 0) return 0;
-        return getWritableDatabase().delete("msg", "cid=? AND id>=?",
-                new String[]{normalCid(cid), String.valueOf(id)});
+        String c = normalCid(cid);
+        SQLiteDatabase db = getWritableDatabase();
+        int deleted = db.delete("msg", "cid=? AND id>=?",
+                new String[]{c, String.valueOf(id)});
+        Cursor last = db.rawQuery("SELECT COALESCE(MAX(ts),0) FROM msg WHERE cid=?",
+                new String[]{c});
+        long lastTs = 0;
+        try { if (last.moveToFirst()) lastTs = last.getLong(0); }
+        finally { last.close(); }
+        ContentValues cv = new ContentValues();
+        cv.put("last_message_at", lastTs);
+        cv.put("updated_at", System.currentTimeMillis());
+        db.update("conversation", cv, "id=?", new String[]{c});
+        return deleted;
     }
 
     public synchronized String createProfile(String name, String systemPrompt, String avatarUri) {
