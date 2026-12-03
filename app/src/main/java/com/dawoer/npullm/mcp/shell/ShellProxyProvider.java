@@ -24,7 +24,7 @@ import com.dawoer.npullm.mcp.shizuku.ShizukuShell;
  */
 public final class ShellProxyProvider extends ContentProvider {
 
-    public static final String AUTHORITY = "com.dawoer.npullm.shellproxy";
+    public static String authority(android.content.Context context) {\n        return context.getPackageName() + ".shellproxy";\n    }
     public static final String M_STATE = "state";
     public static final String M_RUN = "run";
     public static final String K_CMD = "cmd";
