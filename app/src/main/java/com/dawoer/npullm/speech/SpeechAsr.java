@@ -142,39 +142,19 @@ public final class SpeechAsr {
 
         OfflineRecognizer engine;
         try {
-            OfflineSenseVoiceModelConfig sv = new OfflineSenseVoiceModelConfig(
-                    new File(dir, onnx).getPath(),   // model
-                    language,                         // language
-                    true,                             // useInverseTextNormalization
-                    new com.k2fsa.sherpa.onnx.QnnConfig()); // qnnConfig (CPU path unused)
-            // vc169: Kotlin data class 参数非空——不用的引擎子配置必须传无参空实例，传 null 直接被
-            // Intrinsics.checkNotNullParameter 拒（真机报 "parameter transducer"）
-            OfflineModelConfig mc = new OfflineModelConfig(
-                    new com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig(),   // transducer（空=不启用）
-                    new com.k2fsa.sherpa.onnx.OfflineParaformerModelConfig(),  // paraformer
-                    new com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig(),     // whisper
-                    new com.k2fsa.sherpa.onnx.OfflineFireRedAsrModelConfig(),  // fireRed
-                    new com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig(),   // moonshine
-                    new com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig(),// nemo
-                    sv,    // senseVoice
-                    new com.k2fsa.sherpa.onnx.OfflineDolphinModelConfig(),     // dolphin
-                    new com.k2fsa.sherpa.onnx.OfflineZipformerCtcModelConfig(),// zipformerCtc
-                    new com.k2fsa.sherpa.onnx.OfflineWenetCtcModelConfig(),    // wenetCtc
-                    new com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig(), // omnilingual
-                    new com.k2fsa.sherpa.onnx.OfflineMedAsrCtcModelConfig(),    // medasr
-                    new com.k2fsa.sherpa.onnx.OfflineFunAsrNanoModelConfig(),   // funasrNano
-                    new com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig(),     // qwen3Asr
-                    new com.k2fsa.sherpa.onnx.OfflineFireRedAsrCtcModelConfig(),// fireRed CTC
-                    new com.k2fsa.sherpa.onnx.OfflineCanaryModelConfig(),       // canary
-                    new com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig(), // cohere
-                    "",    // teleSpeech
-                    2,     // numThreads
-                    false, // debug
-                    "cpu", // provider
-                    "",    // modelType
-                    tokens,// tokens
-                    "",    // modelingUnit
-                    "");   // bpeVocab
+            OfflineSenseVoiceModelConfig sv = OfflineSenseVoiceModelConfig.builder()
+                    .setModel(new File(dir, onnx).getPath())
+                    .setLanguage(language)
+                    .setInverseTextNormalization(true)
+                    .build();
+            // v1.13.5 builder defaults keep unused recognizer families empty.
+            OfflineModelConfig mc = OfflineModelConfig.builder()
+                    .setSenseVoice(sv)
+                    .setTokens(tokens)
+                    .setNumThreads(2)
+                    .setDebug(false)
+                    .setProvider("cpu")
+                    .build();
             OfflineRecognizerConfig cfg = new OfflineRecognizerConfig(
                     new FeatureConfig(16000, 80, 0f),   // feat: 16k / 80 mel
                     mc,
