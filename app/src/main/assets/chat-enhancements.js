@@ -160,6 +160,10 @@
       b.innerHTML = "<span>◉</span><span style='min-width:0;flex:1'><b></b><small>Reusable system prompt</small></span>";
       b.querySelector("b").textContent = p.name;
       b.onclick = function () {
+        if (window.chatStreaming) {
+          toast("Finish or stop the current response before changing profiles.");
+          return;
+        }
         call("chatSetConversationProfile", activeCid, p.id);
         loadConversation(activeCid);
         refreshDrawer();
@@ -199,6 +203,11 @@
   function loadConversation(cid) {
     var nextCid = cid || "main";
     var switching = nextCid !== activeCid;
+    // Keep the active stream attached to its originating transcript/session.
+    if (switching && window.chatStreaming) {
+      toast("Finish or stop the current response before switching chats.");
+      return false;
+    }
     if (switching && typeof resetLegacyComposer === "function") {
       resetLegacyComposer();
     }
@@ -235,6 +244,10 @@
     refreshDrawer();
   }
   function newConversation() {
+    if (window.chatStreaming) {
+      toast("Finish or stop the current response before creating another chat.");
+      return;
+    }
     var profiles = safeJson(call("chatProfiles"), []);
     var chosen = activeProfile ? activeProfile.id : "default";
     if (profiles.length > 1) {
@@ -306,6 +319,10 @@
     document.getElementById("poMsgActions").classList.add("open");
   }
   function editSelectedMessage() {
+    if (window.chatStreaming) {
+      toast("Finish or stop the current response before editing messages.");
+      return;
+    }
     if (!selectedMessage) return;
     var item = selectedMessage;
     // Media pointers are persisted with the message but intentionally hidden
@@ -339,6 +356,10 @@
     loadConversation(activeCid);
   }
   function deleteSelectedMessage() {
+    if (window.chatStreaming) {
+      toast("Finish or stop the current response before deleting messages.");
+      return;
+    }
     if (!selectedMessage) return;
     var item = selectedMessage;
     if (!confirm("Delete this message and every following reply?")) return;
@@ -371,6 +392,10 @@
   // visible button scoped to the current session by overriding the confirmation action.
   var oldMemClear = window.memClear;
   window.memClear = function () {
+    if (window.chatStreaming) {
+      toast("Finish or stop the current response before clearing chat history.");
+      return;
+    }
     if (!window._memClearArm) {
       window._memClearArm = 1;
       var button = document.getElementById("memClearBtn");
@@ -394,6 +419,10 @@
     resetLegacyComposer = legacyNewChat;
     window.chatSwitchConversation = function (cid) { loadConversation(cid); };
     window.chatApplyNewPending = function () {
+      if (window.chatStreaming) {
+        toast("Finish or stop the current response before creating another chat.");
+        return;
+      }
       var profileId = activeProfile && activeProfile.id ? activeProfile.id : "default";
       var nextId = call("chatCreateConversation", profileId, "New chat");
       if (nextId) { loadConversation(nextId); return; }
