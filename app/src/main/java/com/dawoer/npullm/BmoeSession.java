@@ -102,7 +102,9 @@ final class BmoeSession {
     }
 
     private static String pidOf(Process p) {
-        try { return String.valueOf(p.pid()); } catch (Throwable t) { return "?"; }
+        // java.lang.Process.pid() is not available on Android's libcore.
+        // PID is only used in a diagnostic log, so avoid reflection or shell calls.
+        return "?";
     }
 
     /** Send one generate request; results stream back through Callbacks. */
