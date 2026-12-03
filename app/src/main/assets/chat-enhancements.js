@@ -8,6 +8,7 @@
   var suppressClickUntil = 0;
   var originalBridge = window.bridge;
   var originalDone = window.onChatDone;
+  var resetLegacyComposer = null;
 
   function call(name) {
     var args = Array.prototype.slice.call(arguments, 1);
@@ -196,7 +197,12 @@
   }
 
   function loadConversation(cid) {
-    setActive(cid);
+    var nextCid = cid || "main";
+    var switching = nextCid !== activeCid;
+    if (switching && typeof resetLegacyComposer === "function") {
+      resetLegacyComposer();
+    }
+    setActive(nextCid);
     activeProfile = safeJson(call("chatConversationProfile", activeCid), null);
     // One-time migration: move the legacy global system prompt into the default
     // reusable character profile so existing installs keep their current behavior.
@@ -343,15 +349,20 @@
 
   if (typeof originalDone === "function") {
     window.onChatDone = function (status, details) {
-      if (window.chatBody && String(status) === "200") {
-        var id = call("chatSaveIn", activeCid, "assistant", window.chatBody);
-        savedAssistant = {content:window.chatBody,id:id};
-        stampLastBubble(id, window.chatBody);
+      // app.js keeps chatBody inside its closure. The streaming UI object is the
+      // stable public handle for the completed assistant text.
+      var ui = window._chatUI;
+      var assistantText = ui && ui.body ? String(ui.body.textContent || "") : "";
+      if (String(status) === "200" && assistantText.trim()) {
+        var id = call("chatSaveIn", activeCid, "assistant", assistantText);
+        savedAssistant = {content:assistantText,id:id};
+        stampLastBubble(id, assistantText);
       }
       var result = originalDone.apply(this, arguments);
-      // If auto-read is off, the legacy callback will not call chatSave again.
-      // Clear the de-duplication token now so an identical later reply is saved.
-      if (savedAssistant && savedAssistant.content === window.chatBody) savedAssistant = null;
+      // With auto-read enabled, the legacy callback also calls chatSave; the
+      // bridge wrapper de-duplicates it. With auto-read disabled, clear the
+      // de-duplication token here after the one authoritative DB insert.
+      if (savedAssistant && savedAssistant.content === assistantText) savedAssistant = null;
       return result;
     };
   }
@@ -380,6 +391,7 @@
   function start() {
     buildUi();
     var legacyNewChat = window.chatApplyNewPending;
+    resetLegacyComposer = legacyNewChat;
     window.chatSwitchConversation = function (cid) { loadConversation(cid); };
     window.chatApplyNewPending = function () {
       var profileId = activeProfile && activeProfile.id ? activeProfile.id : "default";
