@@ -176,7 +176,7 @@
              exported=false：非同 uid 的调用直接被系统拒绝，不新增对外接口面。 -->
         <provider
             android:name=".mcp.shell.ShellProxyProvider"
-            android:authorities="com.dawoer.npullm.shellproxy"
+            android:authorities="${applicationId}.shellproxy"
             android:exported="false"
             android:multiprocess="false"/>
 
@@ -186,7 +186,7 @@
              :mcp 侧只需 checkSelfPermission（uid 级，无需 binder）。 -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="com.dawoer.npullm.shizuku"
+            android:authorities="${applicationId}.shizuku"
             android:enabled="true"
             android:exported="true"
             android:multiprocess="false"
