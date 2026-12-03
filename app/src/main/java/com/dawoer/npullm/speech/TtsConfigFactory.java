@@ -46,35 +46,31 @@ public final class TtsConfigFactory {
         File esp = new File(root, "espeak-ng-data");
         if (esp.isDirectory()) dataDir = esp.getPath();
 
-        OfflineTtsVitsModelConfig vits = new OfflineTtsVitsModelConfig(
-                new File(root, onnx).getPath(),   // model
-                lexicon,                          // lexicon
-                tokens,                           // tokens
-                dataDir,                          // dataDir（仅 piper 型）
-                dictDir,                          // dictDir（melo 中文 jieba）
-                0.667f,                           // noiseScale
-                0.8f,                             // noiseScaleW
-                1.0f);                            // lengthScale
+        OfflineTtsVitsModelConfig vits = OfflineTtsVitsModelConfig.builder()
+                .setModel(new File(root, onnx).getPath())
+                .setLexicon(lexicon)
+                .setTokens(tokens)
+                .setDataDir(dataDir)
+                .setDictDir(dictDir)
+                .setNoiseScale(0.667f)
+                .setNoiseScaleW(0.8f)
+                .setLengthScale(1.0f)
+                .build();
 
-        // Match the constructor exposed by the published Android AAR. The
-        // upstream Java source contains builders, but that API is not present
-        // in the binary artifact consumed by this application.
-        OfflineTtsModelConfig mc = new OfflineTtsModelConfig(
-                vits,
-                new com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig(),
-                new com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig(),
-                new com.k2fsa.sherpa.onnx.OfflineTtsZipVoiceModelConfig(),
-                new com.k2fsa.sherpa.onnx.OfflineTtsKittenModelConfig(),
-                new com.k2fsa.sherpa.onnx.OfflineTtsPocketModelConfig(),
-                new com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig(),
-                ttsThreads(), false, "cpu");
+        OfflineTtsModelConfig mc = OfflineTtsModelConfig.builder()
+                .setVits(vits)
+                .setNumThreads(ttsThreads())
+                .setDebug(false)
+                .setProvider("cpu")
+                .build();
 
-        return new OfflineTtsConfig(
-                mc,
-                ruleFsts(root),
-                "",        // ruleFars
-                1,         // maxNumSentences
-                0.2f);     // silenceScale
+        return OfflineTtsConfig.builder()
+                .setModel(mc)
+                .setRuleFsts(ruleFsts(root))
+                .setRuleFars("")
+                .setMaxNumSentences(1)
+                .setSilenceScale(0.2f)
+                .build();
     }
 
     /**

@@ -145,41 +145,37 @@ public final class SpeechAsr {
             // The published Android AAR exposes Kotlin primary constructors
             // (the upstream Java source tree has Builder methods, but they are not
             // present in this Maven binary). Keep the unused model slots explicit.
-            OfflineSenseVoiceModelConfig sv = new OfflineSenseVoiceModelConfig(
-                    new File(dir, onnx).getPath(), language, true,
-                    new com.k2fsa.sherpa.onnx.QnnConfig());
+            OfflineSenseVoiceModelConfig sv = OfflineSenseVoiceModelConfig.builder()
+                    .setModel(new File(dir, onnx).getPath())
+                    .setLanguage(language)
+                    .setInverseTextNormalization(true)
+                    .build();
 
-            OfflineModelConfig mc = new OfflineModelConfig(
-                    new com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineParaformerModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineFireRedAsrModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig(),
-                    sv,
-                    new com.k2fsa.sherpa.onnx.OfflineDolphinModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineZipformerCtcModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineWenetCtcModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineMedAsrCtcModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineFunAsrNanoModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineFireRedAsrCtcModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineCanaryModelConfig(),
-                    new com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig(),
-                    "", 2, false, "cpu", "", tokens, "", "");
-            OfflineRecognizerConfig cfg = new OfflineRecognizerConfig(
-                    new FeatureConfig(16000, 80, 0f),   // feat: 16k / 80 mel
-                    mc,
-                    new com.k2fsa.sherpa.onnx.HomophoneReplacerConfig(),  // hr（同音替换，vc169 不开）
-                    "greedy_search",
-                    4,      // maxActivePaths
-                    "",     // hotwordsFile
-                    1.5f,   // hotwordsScore
-                    "",     // ruleFsts
-                    "",     // ruleFars
-                    0f);    // blankPenalty
-            engine = new OfflineRecognizer(null, cfg);
+            OfflineModelConfig mc = OfflineModelConfig.builder()
+                    .setSenseVoice(sv)
+                    .setTokens(tokens)
+                    .setNumThreads(2)
+                    .setDebug(false)
+                    .setProvider("cpu")
+                    .build();
+
+            OfflineRecognizerConfig cfg = OfflineRecognizerConfig.builder()
+                    .setFeatureConfig(FeatureConfig.builder()
+                            .setSampleRate(16000)
+                            .setFeatureDim(80)
+                            .setDither(0f)
+                            .build())
+                    .setOfflineModelConfig(mc)
+                    .setHr(com.k2fsa.sherpa.onnx.HomophoneReplacerConfig.builder().build())
+                    .setDecodingMethod("greedy_search")
+                    .setMaxActivePaths(4)
+                    .setHotwordsFile("")
+                    .setHotwordsScore(1.5f)
+                    .setRuleFsts("")
+                    .setRuleFars("")
+                    .setBlankPenalty(0f)
+                    .build();
+            engine = new OfflineRecognizer(cfg);
         } catch (Throwable t) {
             throw new Exception("ASR 引擎加载失败：" + SpeechTts.msg(t));
         }
