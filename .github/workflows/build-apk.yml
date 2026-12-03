@@ -30,6 +30,14 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - name: Validate WebView JavaScript and localization
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check app/src/main/assets/app.js
+          node --check app/src/main/assets/chat-enhancements.js
+          node tools/i18n-audit.js
+
       - name: Use the Android SDK preinstalled on the GitHub runner
         shell: bash
         run: |
