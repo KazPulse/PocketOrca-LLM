@@ -2949,8 +2949,32 @@ public class MainActivity extends Activity {
         public int chatDeleteFromMessage(final String conversationId, final long messageId) {
             MainActivity a = act.get();
             if (a == null) return 0;
-            try { return ChatStore.get(a.getApplicationContext()).deleteFromMessage(conversationId, messageId); }
-            catch (Throwable t) { return 0; }
+            try {
+                android.content.Context ctx = a.getApplicationContext();
+                ChatStore store = ChatStore.get(ctx);
+                java.util.List<com.dawoer.npullm.rag.MemoryWindows.Turn> rows =
+                        store.recent(conversationId, 500);
+                java.util.HashSet<String> removedRefs = new java.util.HashSet<String>();
+                for (int i = 0; i < rows.size(); i++) {
+                    com.dawoer.npullm.rag.MemoryWindows.Turn turn = rows.get(i);
+                    if (turn.id < messageId || turn.content == null) continue;
+                    String body = turn.content;
+                    int pos = 0;
+                    while ((pos = body.indexOf(ChatMedia.REF_PREFIX, pos)) >= 0) {
+                        int end = body.indexOf('\n', pos);
+                        if (end < 0) end = body.length();
+                        String ref = body.substring(pos, end).trim();
+                        if (ref.length() > 0) removedRefs.add(ref);
+                        pos = end;
+                    }
+                }
+                int deleted = store.deleteFromMessage(conversationId, messageId);
+                for (String ref : removedRefs) {
+                    // A reused attachment remains intact while any other message points to it.
+                    if (!store.containsMediaRef(ref)) ChatMedia.deleteRef(ctx, ref);
+                }
+                return deleted;
+            } catch (Throwable t) { return 0; }
         }
 
         @JavascriptInterface

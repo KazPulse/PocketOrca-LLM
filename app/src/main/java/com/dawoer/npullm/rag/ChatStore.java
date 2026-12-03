@@ -445,6 +445,16 @@ public final class ChatStore extends SQLiteOpenHelper {
         }
     }
 
+    /** Check whether another stored message still references an attachment. */
+    public synchronized boolean containsMediaRef(String ref) {
+        if (ref == null || ref.length() == 0) return false;
+        Cursor cur = getReadableDatabase().rawQuery(
+                "SELECT 1 FROM msg WHERE instr(content,?)>0 LIMIT 1",
+                new String[]{ref});
+        try { return cur.moveToFirst(); }
+        finally { cur.close(); }
+    }
+
     public synchronized long count() {
         SQLiteDatabase db = getReadableDatabase();
         Cursor cur = db.rawQuery("SELECT COUNT(*) FROM msg", null);
