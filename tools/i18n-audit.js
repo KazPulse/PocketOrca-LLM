@@ -25,8 +25,8 @@ console.log("all html keys present in both dicts OK");
 
 // Static runtime translation calls must also be covered by both dictionaries.
 const runtimeKeys = new Set();
-for (const m of js.matchAll(/\\b(?:T|toastT)\\("((?:\\\\.|[^"\\\\])*)"\\)/g)) {
-  try { runtimeKeys.add(JSON.parse("\\"" + m[1] + "\\"")); } catch (_) {}
+for (const m of js.matchAll(/\b(?:T|toastT)\("((?:\\.|[^"\\])*)"\)/g)) {
+  try { runtimeKeys.add(JSON.parse('"' + m[1] + '"')); } catch (_) {}
 }
 const missingRuntime = [...runtimeKeys].filter(k => !(k in tw) || !(k in en));
 console.log("static runtime translation calls: %d", runtimeKeys.size);
