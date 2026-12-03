@@ -142,9 +142,13 @@ public final class SpeechAsr {
 
         OfflineRecognizer engine;
         try {
-            // sherpa-onnx 1.13.5 Android AAR exposes constructor-based Java configs.
+            // The published Android AAR exposes Kotlin primary constructors
+            // (the upstream Java source tree has Builder methods, but they are not
+            // present in this Maven binary). Keep the unused model slots explicit.
             OfflineSenseVoiceModelConfig sv = new OfflineSenseVoiceModelConfig(
-                    new File(dir, onnx).getPath(), language, true,
+                    new File(dir, onnx).getPath(),
+                    language,
+                    true,
                     new com.k2fsa.sherpa.onnx.QnnConfig());
 
             OfflineModelConfig mc = new OfflineModelConfig(

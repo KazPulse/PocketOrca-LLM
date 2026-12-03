@@ -46,31 +46,34 @@ public final class TtsConfigFactory {
         File esp = new File(root, "espeak-ng-data");
         if (esp.isDirectory()) dataDir = esp.getPath();
 
-        OfflineTtsVitsModelConfig vits = OfflineTtsVitsModelConfig.builder()
-                .setModel(new File(root, onnx).getPath())
-                .setLexicon(lexicon)
-                .setTokens(tokens)
-                .setDataDir(dataDir)
-                .setDictDir(dictDir)
-                .setNoiseScale(0.667f)
-                .setNoiseScaleW(0.8f)
-                .setLengthScale(1.0f)
-                .build();
+        OfflineTtsVitsModelConfig vits = new OfflineTtsVitsModelConfig(
+                new File(root, onnx).getPath(),
+                lexicon,
+                tokens,
+                dataDir,
+                dictDir,
+                0.667f,
+                0.8f,
+                1.0f);
 
-        OfflineTtsModelConfig mc = OfflineTtsModelConfig.builder()
-                .setVits(vits)
-                .setNumThreads(ttsThreads())
-                .setDebug(false)
-                .setProvider("cpu")
-                .build();
+        OfflineTtsModelConfig mc = new OfflineTtsModelConfig(
+                vits,
+                new com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsZipVoiceModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsKittenModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsPocketModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig(),
+                ttsThreads(),
+                false,
+                "cpu");
 
-        return OfflineTtsConfig.builder()
-                .setModel(mc)
-                .setRuleFsts(ruleFsts(root))
-                .setRuleFars("")
-                .setMaxNumSentences(1)
-                .setSilenceScale(0.2f)
-                .build();
+        return new OfflineTtsConfig(
+                mc,
+                ruleFsts(root),
+                "",
+                1,
+                0.2f);
     }
 
     /**

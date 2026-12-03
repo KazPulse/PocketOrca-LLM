@@ -146,7 +146,7 @@ public final class SpeechTts {
         // 加载失败要把原因原样抛出去（vc165 的黑盒教训：异常被吞 → UI 只能猜）
         OfflineTts engine;
         try {
-            engine = new OfflineTts(TtsConfigFactory.build(dir));
+            engine = new OfflineTts(null, TtsConfigFactory.build(dir));
         } catch (Throwable t) {
             throw new Exception("TTS 引擎加载失败：" + msg(t));
         }
