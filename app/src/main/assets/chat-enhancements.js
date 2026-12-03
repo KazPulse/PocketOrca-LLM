@@ -298,7 +298,11 @@
         savedAssistant = {content:window.chatBody,id:id};
         stampLastBubble(id);
       }
-      return originalDone.apply(this, arguments);
+      var result = originalDone.apply(this, arguments);
+      // If auto-read is off, the legacy callback will not call chatSave again.
+      // Clear the de-duplication token now so an identical later reply is saved.
+      if (savedAssistant && savedAssistant.content === window.chatBody) savedAssistant = null;
+      return result;
     };
   }
 
