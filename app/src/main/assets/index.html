@@ -771,7 +771,7 @@ body.light #header h1, body.light .w-card b { color: #10151f; }
           <div class="srow" style="border-bottom:none;padding-bottom:2px">
             <div class="plabel"><div><span data-i18n="自定义 CLI 参数">自定义 CLI 参数</span></div></div>
           </div>
-          <textarea class="setarea" id="cliArgsBox" rows="2" data-i18n-ph="例: --threads 6 --cache-type-k q8_0" placeholder="例: --threads 6 --cache-type-k q8_0" style="width:100%;margin:0"></textarea>
+          <textarea class="setarea" id="cliArgsBox" rows="2" data-i18n-ph="例: --threads 6 --cache-type-k q8_0" data-i18n-ph="例: --threads 6 --cache-type-k q8_0" placeholder="例: --threads 6 --cache-type-k q8_0" style="width:100%;margin:0"></textarea>
         </div>
       </div>
 
@@ -796,7 +796,7 @@ body.light #header h1, body.light .w-card b { color: #10151f; }
           </div>
           <div class="prow" style="padding:8px 0;">
             <div class="plabel" style="min-width:64px">API Key</div>
-            <input id="rKey" type="password" data-i18n-ph="粘贴 Key（Keystore 加密存储）" placeholder="粘贴 Key（Keystore 加密存储）" style="flex:1; user-select:text;">
+            <input id="rKey" type="password" data-i18n-ph="粘贴 Key（Keystore 加密存储）" data-i18n-ph="粘贴 Key（Keystore 加密存储）" placeholder="粘贴 Key（Keystore 加密存储）" style="flex:1; user-select:text;">
           </div>
           <div class="prow" style="padding:8px 0;">
             <button id="btnSaveKey" class="chip" onclick="remoteSaveKey()" data-i18n="保存 Key">保存 Key</button>
@@ -821,11 +821,11 @@ body.light #header h1, body.light .w-card b { color: #10151f; }
 
       <div class="card" id="cliPromptCard">
         <div class="card-title" data-i18n="提示词">提示词</div>
-        <textarea id="cliPrompt" rows="2" data-i18n-ph="输入单轮 prompt…" placeholder="输入单轮 prompt…"></textarea>
+        <textarea id="cliPrompt" rows="2" data-i18n-ph="输入单轮 prompt…" data-i18n-ph="输入单轮 prompt…" placeholder="输入单轮 prompt…"></textarea>
         <div class="srow" style="border-bottom:none;padding-bottom:2px">
           <div class="plabel"><div><span data-i18n="系统提示词">系统提示词</span><div class="phint" data-i18n="随 Chat 与 CLI 请求自动附带">随 Chat 与 CLI 请求自动附带</div></div></div>
         </div>
-        <textarea class="setarea" id="sysPromptBox" rows="3" data-i18n-ph="留空 = 不附带系统提示词" placeholder="留空 = 不附带系统提示词" style="width:100%;margin:0"></textarea>
+        <textarea class="setarea" id="sysPromptBox" rows="3" data-i18n-ph="留空 = 不附带系统提示词" data-i18n-ph="留空 = 不附带系统提示词" placeholder="留空 = 不附带系统提示词" style="width:100%;margin:0"></textarea>
       </div>
 
       <div class="card" id="paramsCliCard">
@@ -1001,7 +1001,7 @@ body.light #header h1, body.light .w-card b { color: #10151f; }
         <div id="ragLibs" class="liblist"></div>
         <div class="prow"><div class="plabel"><div>RAG</div></div><span id="ragStat" class="dim-line" style="flex:1;text-align:right;">—</span></div>
         <div class="btn-row"><button onclick="ragIndex(false)" data-i18n="索引">索引</button><button onclick="ragIndex(true)" data-i18n="重建">重建</button></div>
-        <div class="btn-row inline"><input id="ragQ" type="text" data-i18n-ph="检索测试…" placeholder="检索测试…" style="flex:1;user-select:text;"><button onclick="ragSearch()" data-i18n="检索">检索</button></div>
+        <div class="btn-row inline"><input id="ragQ" type="text" data-i18n-ph="检索测试…" data-i18n-ph="检索测试…" placeholder="检索测试…" style="flex:1;user-select:text;"><button onclick="ragSearch()" data-i18n="检索">检索</button></div>
         <pre id="ragHits" style="margin:6px 0 0;font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto;display:none;"></pre>
       </div>
       <div class="card" id="memCard">
@@ -1028,7 +1028,7 @@ body.light #header h1, body.light .w-card b { color: #10151f; }
         <div id="speechFiles" class="dim-line" style="font-size:12px;line-height:1.6;word-break:break-word;"></div>
         <div id="speechModels" style="margin-top:6px;"></div>
         <div class="prow" id="speechVoiceRow" style="display:none"><div class="plabel"><div data-i18n="音色">音色</div></div><select id="speechVoiceSel" onchange="speechVoiceSet(this)" style="flex:1;user-select:text;"></select></div>
-        <div class="btn-row inline"><input id="speechQ" type="text" data-i18n-ph="合成测试…" placeholder="合成测试…" style="flex:1;user-select:text;"><button onclick="speechTest()" data-i18n="合成">合成</button></div>
+        <div class="btn-row inline"><input id="speechQ" type="text" data-i18n-ph="合成测试…" data-i18n-ph="合成测试…" placeholder="合成测试…" style="flex:1;user-select:text;"><button onclick="speechTest()" data-i18n="合成">合成</button></div>
         <div class="btn-row"><button id="btnSpeechPlay" onclick="speechPlayLast()" data-i18n="试听">试听</button><button id="btnSpeechStop" onclick="speechPlayStop()" data-i18n="停止">停止</button></div>
         <pre id="speechOut" style="margin:6px 0 0;font-size:12px;white-space:pre-wrap;word-break:break-word;max-height:160px;overflow:auto;display:none;"></pre>
       </div>
@@ -1041,7 +1041,7 @@ body.light #header h1, body.light .w-card b { color: #10151f; }
         <div class="prow"><div class="plabel"><div data-i18n="状态">状态</div></div><b id="asrState" class="idle">off</b></div>
         <div class="prow"><div class="plabel"><div data-i18n="端口">端口</div></div><input id="asrPortIn" type="number" min="1024" max="65535" placeholder="8085" style="width:96px;text-align:right;user-select:text;"></div>
         <div class="prow"><div class="plabel"><div>Key：</div></div><span id="asrKeyTxt" class="dim-line" style="flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">启动后生成</span><button id="btnAsrKeyCopy" onclick="speechKeyCopyK('asr')" data-i18n="复制">复制</button><button id="btnAsrKeyReset" onclick="speechKeyResetK('asr')" data-i18n="重置">重置</button></div>
-        <div class="prow"><div class="plabel"><div>模型</div></div><span id="asrModelTxt" class="dim-line" style="flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">未导入</span></div>
+        <div class="prow"><div class="plabel"><div>模型</div></div><span id="asrModelTxt" data-i18n="未导入" class="dim-line" style="flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">未导入</span></div>
         <div class="btn-row"><button id="btnAsrImport" onclick="asrImport()" data-i18n="导入模型包">导入模型包</button><button id="btnAsrPickDir" onclick="asrPickDir()" data-i18n="选文件夹">选文件夹</button></div>
         <p class="dim-line" style="font-size:12px;line-height:1.5;margin:4px 0 6px;" data-i18n="SenseVoice 模型包：model*.onnx + tokens.txt。中英日韩粤，非流式。">SenseVoice 模型包：model*.onnx + tokens.txt。中英日韩粤，非流式。</p>
         <div id="asrDlBar" style="display:none; height:6px; border-radius:3px; background:var(--surface2); border:1px solid var(--border); overflow:hidden; margin-bottom:8px"><div id="asrDlFill" style="height:100%; width:0%; background:var(--primary-hi); transition:width .3s"></div></div>
