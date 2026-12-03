@@ -178,7 +178,22 @@
   function loadConversation(cid) {
     setActive(cid);
     activeProfile = safeJson(call("chatConversationProfile", activeCid), null);
-    if (activeProfile && typeof window.sysPrompt !== "undefined") window.sysPrompt = activeProfile.system_prompt || "";
+    // One-time migration: move the legacy global system prompt into the default
+    // reusable character profile so existing installs keep their current behavior.
+    if (activeProfile && activeProfile.id === "default"
+        && !localStorage.getItem("pocketorca.defaultPromptMigrated")) {
+      var legacyPrompt = typeof window.sysPrompt === "string" ? window.sysPrompt : "";
+      if (!String(activeProfile.system_prompt || "").trim() && legacyPrompt.trim()) {
+        if (call("chatUpdateProfile", activeProfile.id, activeProfile.name || "Default",
+            legacyPrompt, activeProfile.avatar_uri || "")) {
+          activeProfile.system_prompt = legacyPrompt;
+        }
+      }
+      localStorage.setItem("pocketorca.defaultPromptMigrated", "1");
+    }
+    if (activeProfile && typeof window.sysPrompt !== "undefined") {
+      window.sysPrompt = activeProfile.system_prompt || "";
+    }
     var title = document.getElementById("poChatTitle");
     if (title) title.textContent = (activeProfile && activeProfile.name ? activeProfile.name : "Chat") + " · " + activeCid.replace(/^chat_/, "").slice(0, 8);
     var scroll = document.getElementById("chatScroll");
