@@ -70,9 +70,8 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
-            // sherpa-onnx is supplied as an AAR and its JNI runtime is also in
-            // the pinned upstream APK used as the llama.cpp native runtime source.
-            pickFirsts += ["**/libonnxruntime.so", "**/libsherpa-onnx-jni.so"]
+            // sherpa-onnx Java API and matching JNI libraries come from its AAR.
+            // The pinned upstream APK contributes only the llama.cpp / Qualcomm runtime.
         }
     }
 
