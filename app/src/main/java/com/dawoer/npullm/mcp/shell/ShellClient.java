@@ -16,7 +16,9 @@ import android.os.Bundle;
  */
 public final class ShellClient {
 
-    private static Uri uri(Context ctx) {\n        return Uri.parse("content://" + ShellProxyProvider.authority(ctx));\n    }
+    private static Uri uri(Context ctx) {
+        return Uri.parse("content://" + ShellProxyProvider.authority(ctx));
+    }
 
     private ShellClient() {}
 
