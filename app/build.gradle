@@ -1,0 +1,93 @@
+plugins {
+    id("com.android.application")
+}
+
+def signingPath = System.getenv("ANDROID_KEYSTORE_PATH")
+def signingAlias = System.getenv("ANDROID_KEY_ALIAS")
+def signingStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+def signingKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+def hasStableSigning = signingPath && signingAlias && signingStorePassword && signingKeyPassword
+
+android {
+    namespace "com.dawoer.npullm"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.dawoer.npullm"
+        minSdk 33
+        targetSdk 36
+        versionCode 181
+        versionName "1.5.2-chat"
+    }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        dev {
+            dimension "distribution"
+            applicationIdSuffix ".dev"
+            versionNameSuffix "-dev"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ["src/main/jniLibs"]
+        }
+    }
+
+    signingConfigs {
+        if (hasStableSigning) {
+            release {
+                storeFile file(signingPath)
+                storePassword signingStorePassword
+                keyAlias signingAlias
+                keyPassword signingKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // A debug key is generated on the runner when no stable key is configured.
+        }
+        release {
+            minifyEnabled false
+            if (hasStableSigning) {
+                signingConfig signingConfigs.release
+            } else {
+                // Still installable for a first smoke test. Configure the repository
+                // signing secrets before expecting upgrades to preserve app data.
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            // sherpa-onnx is supplied as an AAR and its JNI runtime is also in
+            // the pinned upstream APK used as the llama.cpp native runtime source.
+            pickFirsts += ["**/libonnxruntime.so", "**/libsherpa-onnx-jni.so"]
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // Match the sherpa-onnx version used by the v1.5.2 base application.
+    implementation "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.12.15"
+
+    // These AARs provide the Shizuku API, provider, and generated AIDL classes
+    // referenced reflectively by the MCP shell bridge.
+    implementation "dev.rikka.shizuku:api:13.1.5"
+    implementation "dev.rikka.shizuku:provider:13.1.5"
+}
