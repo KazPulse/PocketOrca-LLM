@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -374,14 +375,12 @@ public final class ModelPackInstaller {
         // A manifest can name a custom ONNX file or a nested model path.
         if (new File(dir, "po-model.json").isFile()) return dir;
 
-        File singleOnnx = null;
         int onnxCount = 0;
         for (File f : fs) {
             if (!f.isFile() || !f.getName().toLowerCase(Locale.US).endsWith(".onnx")) {
                 continue;
             }
             onnxCount++;
-            singleOnnx = f;
             // Keep the historical preference for sherpa packs using model*.onnx.
             if (f.getName().startsWith("model")) return dir;
         }
