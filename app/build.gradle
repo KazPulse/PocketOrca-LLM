@@ -16,6 +16,7 @@ android {
         applicationId "com.dawoer.npullm"
         minSdk 33
         targetSdk 36
+        ndk { abiFilters "arm64-v8a" }
         versionCode 181
         versionName "1.5.2-chat"
     }
@@ -88,12 +89,8 @@ dependencies {
     // HTML parsing and extraction for the search service.
     implementation "org.jsoup:jsoup:1.24.1"
 
-    // Use the current documented Android JitPack release. The upstream APK remains the source of the llama.cpp native runtime.
-    implementation "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5"
-    // HTTP endpoints used by the embedded MCP, search, RAG, TTS and ASR services.
-    implementation "org.nanohttpd:nanohttpd:2.3.1"
-    // HTML parser used by the built-in search service.
-    implementation "org.jsoup:jsoup:1.24.1"
+    // Official sherpa-onnx Android AAR is pinned and checksum-verified by build-apk.yml.
+    implementation files("libs/sherpa-onnx-2.0.3.aar")
 
     // These AARs provide the Shizuku API, provider, and generated AIDL classes
     // referenced reflectively by the MCP shell bridge.
