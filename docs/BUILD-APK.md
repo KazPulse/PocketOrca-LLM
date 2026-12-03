@@ -8,7 +8,7 @@ Every push to `chat-redesign` starts **Actions → Build PocketOrca APK**. The w
 
 1. Checks out this branch.
 2. Downloads the official PocketOrca v1.5.2 APK and verifies its published SHA-256.
-3. Reuses its ARM64 llama.cpp / Qualcomm runtime libraries as binary build inputs.
+3. Reuses its ARM64 llama.cpp / Qualcomm runtime libraries as binary build inputs; sherpa-onnx Java/JNI libraries are supplied by the versioned Android AAR.
 4. Compiles the current Java, HTML, and JavaScript source with the Android Gradle Plugin.
 5. Produces a development APK with application ID `com.dawoer.npullm.dev`.
 6. Uploads the APK and checksum as a 30-day workflow artifact.
@@ -53,4 +53,4 @@ The official PocketOrca APK is signed by the upstream publisher. This fork canno
 
 ## Native runtime provenance
 
-The workflow pins the official v1.5.2 APK as the binary native-runtime source and verifies SHA-256 before extracting its ARM64 libraries. When the upstream runtime is intentionally updated, revise the download URL and checksum together, then test on-device. The runtime contains Qualcomm/Hexagon components; the project's README describes their hardware-specific redistribution/use constraints.
+The workflow pins the official v1.5.2 APK as the binary llama.cpp / Qualcomm runtime source and verifies SHA-256 before extracting its ARM64 libraries. The sherpa-onnx Java API and matching JNI runtime are taken together from the documented JitPack Android AAR (`v1.13.5`) to avoid mixing Java bindings and native binaries from different sherpa versions. When either runtime is intentionally updated, revise the source/version together and test on-device. The runtime contains Qualcomm/Hexagon components; the project's README describes their hardware-specific redistribution/use constraints.
