@@ -123,7 +123,10 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -q "versionCode='$EXPECTED_VERSION_CODE'"
           APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           "$APKSIGNER" verify "$APK"
-          sha256sum "$APK" | tee "$APK.sha256"
+          (
+            cd "$(dirname "$APK")"
+            sha256sum "$(basename "$APK")" | tee "$(basename "$APK").sha256"
+          )
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
 
       - name: Upload APK artifact
