@@ -82,6 +82,12 @@ android {
 }
 
 dependencies {
+    // HTTP endpoints used by speech, RAG, MCP and the built-in search service.
+    implementation "org.nanohttpd:nanohttpd:2.3.1"
+
+    // HTML parsing and extraction for the search service.
+    implementation "org.jsoup:jsoup:1.24.1"
+
     // Use the current documented Android JitPack release. The upstream APK remains the source of the llama.cpp native runtime.
     implementation "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5"
     // HTTP endpoints used by the embedded MCP, search, RAG, TTS and ASR services.
