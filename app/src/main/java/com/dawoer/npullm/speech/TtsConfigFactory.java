@@ -56,12 +56,18 @@ public final class TtsConfigFactory {
                 0.8f,                             // noiseScaleW
                 1.0f);                            // lengthScale
 
-        OfflineTtsModelConfig mc = OfflineTtsModelConfig.builder()
-                .setVits(vits)
-                .setNumThreads(ttsThreads())
-                .setDebug(false)
-                .setProvider("cpu")
-                .build();
+        // Match the constructor exposed by the published Android AAR. The
+        // upstream Java source contains builders, but that API is not present
+        // in the binary artifact consumed by this application.
+        OfflineTtsModelConfig mc = new OfflineTtsModelConfig(
+                vits,
+                new com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsZipVoiceModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsKittenModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsPocketModelConfig(),
+                new com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig(),
+                ttsThreads(), false, "cpu");
 
         return new OfflineTtsConfig(
                 mc,
