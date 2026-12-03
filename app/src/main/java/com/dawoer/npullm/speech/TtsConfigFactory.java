@@ -61,7 +61,10 @@ public final class TtsConfigFactory {
                 // vc169: Kotlin 非空参数——空实例代替 null（真机报 "parameter matcha"）
                 new com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig(),   // matcha
                 new com.k2fsa.sherpa.onnx.OfflineTtsKokoroModelConfig(),   // kokoro
+                new com.k2fsa.sherpa.onnx.OfflineTtsZipVoiceModelConfig(), // zipvoice (unused)
                 new com.k2fsa.sherpa.onnx.OfflineTtsKittenModelConfig(),   // kitten
+                new com.k2fsa.sherpa.onnx.OfflineTtsPocketModelConfig(),   // pocket (unused)
+                new com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig(), // supertonic (unused)
                 ttsThreads(),   // numThreads（vc173: 2 常量 → 按核心数，上限 6）
                 false,     // debug
                 "cpu");    // provider（TTS 走 CPU；NPU 不支持这套图）
