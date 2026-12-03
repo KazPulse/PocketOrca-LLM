@@ -370,11 +370,25 @@ public final class ModelPackInstaller {
         if (dir == null || depth > 6) return null;
         File[] fs = dir.listFiles();
         if (fs == null) return null;
+
+        // A manifest can name a custom ONNX file or a nested model path.
+        if (new File(dir, "po-model.json").isFile()) return dir;
+
+        File singleOnnx = null;
+        int onnxCount = 0;
         for (File f : fs) {
-            if (f.isFile() && f.getName().startsWith("model") && f.getName().endsWith(".onnx")) {
-                return dir;
+            if (!f.isFile() || !f.getName().toLowerCase(Locale.US).endsWith(".onnx")) {
+                continue;
             }
+            onnxCount++;
+            singleOnnx = f;
+            // Keep the historical preference for sherpa packs using model*.onnx.
+            if (f.getName().startsWith("model")) return dir;
         }
+        // Piper voice packs are conventionally named after the voice, e.g.
+        // ru_RU-irina-medium.onnx. Accept that layout only when it is unambiguous.
+        if (onnxCount == 1) return dir;
+
         List<File> subs = new ArrayList<File>();
         for (File f : fs) {
             if (f.isDirectory()) subs.add(f);
