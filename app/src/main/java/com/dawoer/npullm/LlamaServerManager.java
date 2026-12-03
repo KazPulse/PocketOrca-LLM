@@ -677,14 +677,8 @@ final class LlamaServerManager {
             p.put("repeatPenalty", lastRepeatPenalty);
             p.put("systemPrompt", lastSystemPrompt);
             j.put("sampling", p);
-            // v1.1.4 fix: Android libcore has NO java.lang.Process.pid() (Java 9 API).
-            // The NoSuchMethodError escaped catch(JSONException) and killed the whole
-            // statusJson -> CLI/Chat read running=false (未连接) whenever the server
-            // was actually running. pid is display-only; make it non-fatal.
-            Process pr = proc;
-            if (pr != null && pr.isAlive()) {
-                try { j.put("pid", pr.pid()); } catch (Throwable ignored) {}
-            }
+            // Android libcore has no java.lang.Process.pid(); PID is display-only.
+            // Do not query it here: status must stay reliable on every Android release.
         } catch (JSONException ignored) {}
         return j.toString();
     }
