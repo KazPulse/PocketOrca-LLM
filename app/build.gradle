@@ -83,7 +83,7 @@ android {
 }
 
 dependencies {
-    // Match the sherpa-onnx version used by the v1.5.2 base application.
+    // Use the current documented Android JitPack release. The upstream APK remains the source of the llama.cpp native runtime.
     implementation "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5"
 
     // These AARs provide the Shizuku API, provider, and generated AIDL classes
