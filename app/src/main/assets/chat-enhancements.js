@@ -187,18 +187,20 @@
     return "Default";
   }
   function displayMessageContent(content) {
-    var lines = String(content || "").split(/\\r?\\n/);
+    var newline = String.fromCharCode(10);
+    var lines = String(content || "").split(newline);
     var visible = [];
     var attachments = 0;
-    lines.forEach(function (line) {
-      if (line.indexOf("media_ref://chatmedia/") >= 0 || /^💾SLOT:/.test(line)) {
+    lines.forEach(function (rawLine) {
+      var line = rawLine.replace(String.fromCharCode(13), "");
+      if (line.indexOf("media_ref://chatmedia/") >= 0 || line.indexOf("💾SLOT:") === 0) {
         attachments++;
         return;
       }
       visible.push(line);
     });
-    var text = visible.join("\\n").trim();
-    if (attachments) text += (text ? "\\n\\n" : "") + "📎 Attachment";
+    var text = visible.join(newline).trim();
+    if (attachments) text += (text ? newline + newline : "") + "📎 Attachment";
     return text;
   }
 
