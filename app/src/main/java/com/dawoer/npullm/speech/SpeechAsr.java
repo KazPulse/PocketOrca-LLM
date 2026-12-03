@@ -142,19 +142,32 @@ public final class SpeechAsr {
 
         OfflineRecognizer engine;
         try {
-            OfflineSenseVoiceModelConfig sv = OfflineSenseVoiceModelConfig.builder()
-                    .setModel(new File(dir, onnx).getPath())
-                    .setLanguage(language)
-                    .setInverseTextNormalization(true)
-                    .build();
-            // v1.13.5 builder defaults keep unused recognizer families empty.
-            OfflineModelConfig mc = OfflineModelConfig.builder()
-                    .setSenseVoice(sv)
-                    .setTokens(tokens)
-                    .setNumThreads(2)
-                    .setDebug(false)
-                    .setProvider("cpu")
-                    .build();
+            // The published Android AAR exposes Kotlin primary constructors
+            // (the upstream Java source tree has Builder methods, but they are not
+            // present in this Maven binary). Keep the unused model slots explicit.
+            OfflineSenseVoiceModelConfig sv = new OfflineSenseVoiceModelConfig(
+                    new File(dir, onnx).getPath(), language, true,
+                    new com.k2fsa.sherpa.onnx.QnnConfig());
+
+            OfflineModelConfig mc = new OfflineModelConfig(
+                    new com.k2fsa.sherpa.onnx.OfflineTransducerModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineParaformerModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineFireRedAsrModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineMoonshineModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineNemoEncDecCtcModelConfig(),
+                    sv,
+                    new com.k2fsa.sherpa.onnx.OfflineDolphinModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineZipformerCtcModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineWenetCtcModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineMedAsrCtcModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineFunAsrNanoModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineFireRedAsrCtcModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineCanaryModelConfig(),
+                    new com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig(),
+                    "", 2, false, "cpu", "", tokens, "", "");
             OfflineRecognizerConfig cfg = new OfflineRecognizerConfig(
                     new FeatureConfig(16000, 80, 0f),   // feat: 16k / 80 mel
                     mc,
