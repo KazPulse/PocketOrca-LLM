@@ -38,7 +38,7 @@
         return reused;
       }
       var id = call("chatSaveIn", activeCid, role, content);
-      stampLastBubble(id);
+      stampLastBubble(id, content);
       return id;
     }
     if (name === "chatHistory") return call("chatHistoryFor", activeCid, args[0] || 200);
@@ -46,10 +46,15 @@
     return call.apply(null, [name].concat(args));
   };
 
-  function stampLastBubble(id) {
+  function stampLastBubble(id, content) {
     if (!(Number(id) > 0)) return;
     var nodes = document.querySelectorAll("#chatScroll .bubble");
-    if (nodes.length) nodes[nodes.length - 1].dataset.messageId = String(id);
+    if (nodes.length) {
+      nodes[nodes.length - 1].dataset.messageId = String(id);
+      if (typeof content === "string") {
+        nodes[nodes.length - 1].dataset.messageContent = content;
+      }
+    }
   }
 
   function addStyles() {
@@ -272,7 +277,8 @@
     selectedMessage = {
       id: Number(bubble.dataset.messageId),
       role: bubble.classList.contains("user") ? "user" : "assistant",
-      content: bubble.textContent || "",
+      content: bubble.dataset.messageContent || bubble.textContent || "",
+      displayContent: bubble.textContent || "",
       node: bubble
     };
     document.querySelectorAll(".bubble.poPressed").forEach(function (n) { n.classList.remove("poPressed"); });
@@ -282,20 +288,35 @@
   function editSelectedMessage() {
     if (!selectedMessage) return;
     var item = selectedMessage;
-    var updated = prompt("Edit message", item.content);
+    // Media pointers are persisted with the message but intentionally hidden
+    // from its compact bubble. Do not turn an edit into an attachment loss.
+    if (/media_ref:\/\/chatmedia\//.test(item.content) || /💾SLOT:/.test(item.content)) {
+      closeActions();
+      return toast("Messages with attachments cannot be edited yet. Delete and resend instead.");
+    }
+    var updated = prompt("Edit message", item.displayContent || item.content);
     if (updated === null || !updated.trim()) return closeActions();
-    if (!call("chatUpdateMessage", activeCid, item.id, updated)) return toast("Could not save edit");
+
+    if (item.role === "user") {
+      // Remove the old user turn and its descendants first; chatSend then writes
+      // exactly one replacement turn and regenerates the reply from clean context.
+      call("chatDeleteFromMessage", activeCid, item.id);
+      closeActions();
+      loadConversation(activeCid);
+      var input = document.getElementById("chatInput");
+      if (input) {
+        input.value = updated.trim();
+        if (typeof window.chatSend === "function") window.chatSend();
+      }
+      return;
+    }
+
+    if (!call("chatUpdateMessage", activeCid, item.id, updated)) {
+      return toast("Could not save edit");
+    }
     call("chatDeleteFromMessage", activeCid, item.id + 1);
     closeActions();
     loadConversation(activeCid);
-    if (item.role === "user") {
-      var input = document.getElementById("chatInput");
-      if (input) input.value = "";
-      if (typeof window.chatSend === "function") {
-        if (input) input.value = updated;
-        window.chatSend();
-      }
-    }
   }
   function deleteSelectedMessage() {
     if (!selectedMessage) return;
@@ -311,7 +332,7 @@
       if (window.chatBody && String(status) === "200") {
         var id = call("chatSaveIn", activeCid, "assistant", window.chatBody);
         savedAssistant = {content:window.chatBody,id:id};
-        stampLastBubble(id);
+        stampLastBubble(id, window.chatBody);
       }
       var result = originalDone.apply(this, arguments);
       // If auto-read is off, the legacy callback will not call chatSave again.
