@@ -186,6 +186,22 @@
     for (var i = 0; i < profiles.length; i++) if (profiles[i].id === id) return profiles[i].name;
     return "Default";
   }
+  function displayMessageContent(content) {
+    var lines = String(content || "").split(/\\r?\\n/);
+    var visible = [];
+    var attachments = 0;
+    lines.forEach(function (line) {
+      if (line.indexOf("media_ref://chatmedia/") >= 0 || /^💾SLOT:/.test(line)) {
+        attachments++;
+        return;
+      }
+      visible.push(line);
+    });
+    var text = visible.join("\\n").trim();
+    if (attachments) text += (text ? "\\n\\n" : "") + "📎 Attachment";
+    return text;
+  }
+
   function updateHeaderTitle() {
     var title = document.getElementById("poChatTitle");
     if (!title) return;
@@ -236,8 +252,13 @@
     var rows = safeJson(call("chatHistoryFor", activeCid, 200), []);
     rows.forEach(function (m) {
       if (!m || !m.content) return;
-      var bubble = window.chatAddBubble ? window.chatAddBubble(m.role === "user" ? "user" : "bot", m.content) : null;
-      if (bubble && m.id) bubble.dataset.messageId = String(m.id);
+      var bubble = window.chatAddBubble
+        ? window.chatAddBubble(m.role === "user" ? "user" : "bot", displayMessageContent(m.content))
+        : null;
+      if (bubble) {
+        if (m.id) bubble.dataset.messageId = String(m.id);
+        bubble.dataset.messageContent = m.content;
+      }
       if (Array.isArray(window.chatMsgs)) window.chatMsgs.push({role:m.role === "user" ? "user" : "assistant",content:m.content});
     });
     if (typeof window.chatScrollToBottom === "function") window.chatScrollToBottom();
