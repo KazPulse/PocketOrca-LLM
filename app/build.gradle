@@ -84,7 +84,7 @@ android {
 
 dependencies {
     // Match the sherpa-onnx version used by the v1.5.2 base application.
-    implementation "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.12.15"
+    implementation "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5"
 
     // These AARs provide the Shizuku API, provider, and generated AIDL classes
     // referenced reflectively by the MCP shell bridge.
