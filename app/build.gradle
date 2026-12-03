@@ -84,6 +84,10 @@ android {
 dependencies {
     // Use the current documented Android JitPack release. The upstream APK remains the source of the llama.cpp native runtime.
     implementation "com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5"
+    // HTTP endpoints used by the embedded MCP, search, RAG, TTS and ASR services.
+    implementation "org.nanohttpd:nanohttpd:2.3.1"
+    // HTML parser used by the built-in search service.
+    implementation "org.jsoup:jsoup:1.24.1"
 
     // These AARs provide the Shizuku API, provider, and generated AIDL classes
     // referenced reflectively by the MCP shell bridge.
