@@ -79,7 +79,9 @@ public final class ModelManifest {
         }
         if (!onnx || !tokens) return "";
         // VITS 中文（melo / piper）需要 jieba 词典；只有 lexicon 无 dict 也可加载（英文类）
-        if (new File(root, "lexicon.txt").isFile() || new File(root, "dict").isDirectory()) {
+        if (new File(root, "espeak-ng-data").isDirectory()
+                || new File(root, "lexicon.txt").isFile()
+                || new File(root, "dict").isDirectory()) {
             return FAMILY_VITS;
         }
         return "";
@@ -145,8 +147,15 @@ public final class ModelManifest {
         if (onnx == null) out.add("model*.onnx");
         if (!new File(root, tokensName(m)).isFile()) out.add("tokens.txt");
         if (FAMILY_VITS.equals(family)) {
-            if (!new File(root, lexiconName(m)).isFile()) out.add("lexicon.txt");
-            if (!new File(root, dictName(m)).isDirectory()) out.add("dict/");
+            // Piper VITS uses eSpeak NG phonemization data instead of the
+            // lexicon + jieba dictionary required by Melo-style VITS packs.
+            boolean piper = new File(root, "espeak-ng-data").isDirectory();
+            if (piper) {
+                if (!new File(root, "espeak-ng-data").isDirectory()) out.add("espeak-ng-data/");
+            } else {
+                if (!new File(root, lexiconName(m)).isFile()) out.add("lexicon.txt");
+                if (!new File(root, dictName(m)).isDirectory()) out.add("dict/");
+            }
         }
         return out.toArray(new String[0]);
     }
