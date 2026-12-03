@@ -129,8 +129,12 @@ public final class ModelPackInstaller {
                 all.add("model*.onnx");
                 all.add("tokens.txt");
                 if (ModelManifest.FAMILY_VITS.equals(fam)) {
-                    all.add("lexicon.txt");
-                    all.add("dict/");
+                    if (new File(dir, "espeak-ng-data").isDirectory()) {
+                        all.add("espeak-ng-data/");
+                    } else {
+                        all.add("lexicon.txt");
+                        all.add("dict/");
+                    }
                 }
                 for (int i = 0; i < all.size(); i++) {
                     JSONObject f = new JSONObject();
