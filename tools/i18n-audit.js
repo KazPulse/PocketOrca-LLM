@@ -19,7 +19,24 @@ if (missing.length) {
   console.log("MISSING IN DICTS:");
   for (const k of missing) console.log("  [%s%s] %s", k in tw ? "" : "zh-TW", (!(k in en) ? "/en" : ""), k);
 } else {
-  console.log("all html keys present in both dicts OK");
+  
+console.log("all html keys present in both dicts OK");
+}
+
+// Static runtime translation calls must also be covered by both dictionaries.
+const runtimeKeys = new Set();
+for (const m of js.matchAll(/\\b(?:T|toastT)\\("((?:\\\\.|[^"\\\\])*)"\\)/g)) {
+  try { runtimeKeys.add(JSON.parse("\\"" + m[1] + "\\"")); } catch (_) {}
+}
+const missingRuntime = [...runtimeKeys].filter(k => !(k in tw) || !(k in en));
+console.log("static runtime translation calls: %d", runtimeKeys.size);
+if (missingRuntime.length) {
+  console.log("MISSING RUNTIME TRANSLATIONS:");
+  for (const k of missingRuntime) {
+    console.log("  [%s%s] %s", k in tw ? "" : "zh-TW", (!(k in en) ? "/en" : ""), k);
+  }
+} else {
+  console.log("all static runtime keys present in both dicts OK");
 }
 
 // welcome layer hardcoded CJK scan
@@ -39,4 +56,4 @@ if (issues.length) {
   console.log("welcome layer: no hardcoded CJK without data-i18n OK");
 }
 
-process.exit((missing.length || issues.length) ? 1 : 0);
+process.exit((missing.length || missingRuntime.length || issues.length) ? 1 : 0);
