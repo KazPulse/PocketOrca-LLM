@@ -293,9 +293,9 @@
 
   if (typeof originalDone === "function") {
     window.onChatDone = function (status, details) {
-      if (window._chatBody && String(status) === "200") {
-        var id = call("chatSaveIn", activeCid, "assistant", window._chatBody);
-        savedAssistant = {content:window._chatBody,id:id};
+      if (window.chatBody && String(status) === "200") {
+        var id = call("chatSaveIn", activeCid, "assistant", window.chatBody);
+        savedAssistant = {content:window.chatBody,id:id};
         stampLastBubble(id);
       }
       return originalDone.apply(this, arguments);
