@@ -160,7 +160,13 @@ public final class SpeechAsr {
                     new com.k2fsa.sherpa.onnx.OfflineDolphinModelConfig(),     // dolphin
                     new com.k2fsa.sherpa.onnx.OfflineZipformerCtcModelConfig(),// zipformerCtc
                     new com.k2fsa.sherpa.onnx.OfflineWenetCtcModelConfig(),    // wenetCtc
-                    new com.k2fsa.sherpa.onnx.OfflineCanaryModelConfig(),      // canary
+                    new com.k2fsa.sherpa.onnx.OfflineOmnilingualAsrCtcModelConfig(), // omnilingual
+                    new com.k2fsa.sherpa.onnx.OfflineMedAsrCtcModelConfig(),    // medasr
+                    new com.k2fsa.sherpa.onnx.OfflineFunAsrNanoModelConfig(),   // funasrNano
+                    new com.k2fsa.sherpa.onnx.OfflineQwen3AsrModelConfig(),     // qwen3Asr
+                    new com.k2fsa.sherpa.onnx.OfflineFireRedAsrCtcModelConfig(),// fireRed CTC
+                    new com.k2fsa.sherpa.onnx.OfflineCanaryModelConfig(),       // canary
+                    new com.k2fsa.sherpa.onnx.OfflineCohereTranscribeModelConfig(), // cohere
                     "",    // teleSpeech
                     2,     // numThreads
                     false, // debug
