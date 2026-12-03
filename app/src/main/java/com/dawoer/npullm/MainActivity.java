@@ -2921,20 +2921,59 @@ public class MainActivity extends Activity {
             catch (Throwable t) { return false; }
         }
 
+        private java.util.HashSet<String> collectChatMediaRefs(
+                ChatStore store, String conversationId, long fromMessageId) {
+            java.util.HashSet<String> refs = new java.util.HashSet<String>();
+            java.util.List<String> bodies =
+                    store.contentsContaining(conversationId, fromMessageId, ChatMedia.REF_PREFIX);
+            for (int i = 0; i < bodies.size(); i++) {
+                String body = bodies.get(i);
+                int pos = 0;
+                while ((pos = body.indexOf(ChatMedia.REF_PREFIX, pos)) >= 0) {
+                    int end = body.indexOf('\n', pos);
+                    if (end < 0) end = body.length();
+                    String ref = body.substring(pos, end).trim();
+                    if (ref.length() > 0) refs.add(ref);
+                    pos = end;
+                }
+            }
+            return refs;
+        }
+
+        private void deleteUnreferencedChatMedia(android.content.Context ctx,
+                ChatStore store, java.util.HashSet<String> refs) {
+            for (String ref : refs) {
+                // A reused attachment remains intact while any other message points to it.
+                if (!store.containsMediaRef(ref)) ChatMedia.deleteRef(ctx, ref);
+            }
+        }
+
         @JavascriptInterface
         public boolean chatDeleteConversation(final String conversationId) {
             MainActivity a = act.get();
             if (a == null) return false;
-            try { return ChatStore.get(a.getApplicationContext()).deleteConversation(conversationId); }
-            catch (Throwable t) { return false; }
+            try {
+                android.content.Context ctx = a.getApplicationContext();
+                ChatStore store = ChatStore.get(ctx);
+                java.util.HashSet<String> refs = collectChatMediaRefs(store, conversationId, 0);
+                boolean deleted = store.deleteConversation(conversationId);
+                if (deleted) deleteUnreferencedChatMedia(ctx, store, refs);
+                return deleted;
+            } catch (Throwable t) { return false; }
         }
 
         @JavascriptInterface
         public int chatClearFor(final String conversationId) {
             MainActivity a = act.get();
             if (a == null) return 0;
-            try { return ChatStore.get(a.getApplicationContext()).clearConversation(conversationId); }
-            catch (Throwable t) { return 0; }
+            try {
+                android.content.Context ctx = a.getApplicationContext();
+                ChatStore store = ChatStore.get(ctx);
+                java.util.HashSet<String> refs = collectChatMediaRefs(store, conversationId, 0);
+                int deleted = store.clearConversation(conversationId);
+                deleteUnreferencedChatMedia(ctx, store, refs);
+                return deleted;
+            } catch (Throwable t) { return 0; }
         }
 
         @JavascriptInterface
@@ -2952,27 +2991,10 @@ public class MainActivity extends Activity {
             try {
                 android.content.Context ctx = a.getApplicationContext();
                 ChatStore store = ChatStore.get(ctx);
-                java.util.List<com.dawoer.npullm.rag.MemoryWindows.Turn> rows =
-                        store.recent(conversationId, 500);
-                java.util.HashSet<String> removedRefs = new java.util.HashSet<String>();
-                for (int i = 0; i < rows.size(); i++) {
-                    com.dawoer.npullm.rag.MemoryWindows.Turn turn = rows.get(i);
-                    if (turn.id < messageId || turn.content == null) continue;
-                    String body = turn.content;
-                    int pos = 0;
-                    while ((pos = body.indexOf(ChatMedia.REF_PREFIX, pos)) >= 0) {
-                        int end = body.indexOf('\n', pos);
-                        if (end < 0) end = body.length();
-                        String ref = body.substring(pos, end).trim();
-                        if (ref.length() > 0) removedRefs.add(ref);
-                        pos = end;
-                    }
-                }
+                java.util.HashSet<String> refs =
+                        collectChatMediaRefs(store, conversationId, messageId);
                 int deleted = store.deleteFromMessage(conversationId, messageId);
-                for (String ref : removedRefs) {
-                    // A reused attachment remains intact while any other message points to it.
-                    if (!store.containsMediaRef(ref)) ChatMedia.deleteRef(ctx, ref);
-                }
+                deleteUnreferencedChatMedia(ctx, store, refs);
                 return deleted;
             } catch (Throwable t) { return 0; }
         }
@@ -3006,8 +3028,14 @@ public class MainActivity extends Activity {
         public int chatClear() {
             MainActivity a = act.get();
             if (a == null) return 0;
-            try { return ChatStore.get(a.getApplicationContext()).clearAll(); }
-            catch (Throwable t) { return 0; }
+            try {
+                android.content.Context ctx = a.getApplicationContext();
+                ChatStore store = ChatStore.get(ctx);
+                java.util.HashSet<String> refs = collectChatMediaRefs(store, null, 0);
+                int deleted = store.clearAll();
+                deleteUnreferencedChatMedia(ctx, store, refs);
+                return deleted;
+            } catch (Throwable t) { return 0; }
         }
 
         /** 记忆面板状态：消息数 + 召回开关。 */

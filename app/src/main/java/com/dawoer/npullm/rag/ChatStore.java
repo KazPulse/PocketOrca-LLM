@@ -445,6 +445,28 @@ public final class ChatStore extends SQLiteOpenHelper {
         }
     }
 
+    /** Read only message bodies containing a marker, for attachment cleanup. */
+    public synchronized List<String> contentsContaining(String cid, long fromId, String marker) {
+        List<String> out = new ArrayList<String>();
+        if (marker == null || marker.length() == 0) return out;
+        Cursor cur;
+        if (cid == null || cid.length() == 0) {
+            cur = getReadableDatabase().rawQuery(
+                    "SELECT content FROM msg WHERE id>=? AND instr(content,?)>0 ORDER BY id",
+                    new String[]{String.valueOf(Math.max(0L, fromId)), marker});
+        } else {
+            cur = getReadableDatabase().rawQuery(
+                    "SELECT content FROM msg WHERE cid=? AND id>=? AND instr(content,?)>0 ORDER BY id",
+                    new String[]{normalCid(cid), String.valueOf(Math.max(0L, fromId)), marker});
+        }
+        try {
+            while (cur.moveToNext()) out.add(cur.getString(0));
+        } finally {
+            cur.close();
+        }
+        return out;
+    }
+
     /** Check whether another stored message still references an attachment. */
     public synchronized boolean containsMediaRef(String ref) {
         if (ref == null || ref.length() == 0) return false;
