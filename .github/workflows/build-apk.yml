@@ -106,7 +106,10 @@ jobs:
           fi
 
       - name: Build development APK
-        run: gradle :app:assemble${{ steps.signing.outputs.variant }} --no-daemon --stacktrace
+        shell: bash
+        run: |
+          VERSION_CODE=$((181 + GITHUB_RUN_NUMBER))
+          gradle :app:assemble${{ steps.signing.outputs.variant }} --no-daemon --stacktrace -PchatVersionCode="$VERSION_CODE"
 
       - name: Verify APK structure and package id
         shell: bash
@@ -116,6 +119,8 @@ jobs:
           test -n "$APK"
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           "$AAPT" dump badging "$APK" | grep -q "package: name='com.dawoer.npullm.dev'"
+          EXPECTED_VERSION_CODE=$((181 + GITHUB_RUN_NUMBER))
+          "$AAPT" dump badging "$APK" | grep -q "versionCode='$EXPECTED_VERSION_CODE'"
           APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           "$APKSIGNER" verify "$APK"
           sha256sum "$APK" | tee "$APK.sha256"
