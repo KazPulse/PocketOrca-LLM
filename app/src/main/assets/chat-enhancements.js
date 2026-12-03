@@ -329,6 +329,14 @@
 
   function start() {
     buildUi();
+    var legacyNewChat = window.chatApplyNewPending;
+    window.chatSwitchConversation = function (cid) { loadConversation(cid); };
+    window.chatApplyNewPending = function () {
+      var profileId = activeProfile && activeProfile.id ? activeProfile.id : "default";
+      var nextId = call("chatCreateConversation", profileId, "New chat");
+      if (nextId) { loadConversation(nextId); return; }
+      if (typeof legacyNewChat === "function") legacyNewChat();
+    };
     activeProfile = safeJson(call("chatConversationProfile", activeCid), null);
     if (!activeProfile) { setActive("main"); activeProfile = safeJson(call("chatConversationProfile", activeCid), null); }
     loadConversation(activeCid);
